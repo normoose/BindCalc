@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c1613" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BindCalc" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>BindCalc — Leatherbound Bookbinding Calculator</title>
+  <style>
+    :root {
+      --bg: #14100e;
+      --surface: #1e1815;
+      --surface-2: #28201c;
+      --border: #3a2e28;
+      --text: #f3ece6;
+      --muted: #b1a398;
+      --accent: #d99552;
+      --accent-soft: rgba(217, 149, 82, 0.14);
+      --leather: #a86434;
+      --board: #6d737a;
+      --ok: #5bb98c;
+      --warn: #e2a94d;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body.light {
+      --bg: #f6f3ef;
+      --surface: #ffffff;
+      --surface-2: #f0ebe4;
+      --border: #dcd3c8;
+      --text: #1f1916;
+      --muted: #685d55;
+      --accent: #9e531e;
+      --accent-soft: rgba(158, 83, 30, 0.10);
+      --leather: #c68c53;
+      --board: #cfd4da;
+      --ok: #267c53;
+      --warn: #a66912;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      color: #16100c;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 1rem;
+      font-family: var(--mono);
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .seg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cut-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cut-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cut-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .cut-qty {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .cut-val {
+      font-family: var(--mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cut-sub {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .cut-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-ok { color: var(--ok); font-weight: 700; }
+    .badge-warn { color: var(--warn); font-weight: 700; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn.accent {
+      background: var(--accent);
+      color: #16100c;
+      border-color: var(--accent);
+    }
+
+    .svg-wrap {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Checklist */
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .step-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .step-item.done {
+      opacity: 0.58;
+    }
+
+    .step-item.done .step-title {
+      text-decoration: line-through;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 3px;
+    }
+
+    .step-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Saved books */
+    .saved-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .saved-meta {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .saved-meta strong { display: block; font-size: 0.9rem; }
+    .saved-meta span { font-size: 0.76rem; color: var(--muted); font-family: var(--mono); }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-icon { font-size: 1.15rem; line-height: 1; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #16100c;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    #toast.show { opacity: 1; }
+
+    /* Print Styling */
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0; }
+      header, nav.bottom-nav, .no-print, #toast { display: none !important; }
+      .tab-panel { display: block !important; }
+      #panel-checklist { display: none !important; }
+      .card { border: 1px solid #bbb; background: #fff !important; break-inside: avoid; }
+      .cut-item { background: #f8f8f8 !important; border: 1px solid #ccc; }
+      .cut-val, .cut-name { color: #000 !important; }
+      .cut-sub, .cut-note { color: #444 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="./icon-192.png" alt="BindCalc" />
+      <div>
+        <h1>BindCalc</h1>
+        <span id="offlineStatus">Leatherbound Workbench</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="installBtn" class="icon-btn primary" style="display:none;">Install</button>
+      <button id="themeBtn" class="icon-btn" title="Toggle Light/Dark">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: CALCULATOR -->
+    <section id="panel-calc" class="tab-panel active">
+      <div class="card no-print">
+        <div class="card-title">
+          <span>1. Text Block Measurements</span>
+          <div style="display:flex;gap:6px;">
+            <button class="chip active" id="unitIn" onclick="setUnit('in')">Inches</button>
+            <button class="chip" id="unitMm" onclick="setUnit('mm')">mm</button>
+          </div>
+        </div>
+
+        <label class="field" style="margin-bottom:10px;">
+          Project Title (optional)
+          <input type="text" id="bookTitle" placeholder="e.g., Fahrenheit 451" value="Fahrenheit 451" />
+        </label>
+
+        <div class="grid-3">
+          <label class="field">
+            Height (H)
+            <input type="text" id="inH" inputmode="decimal" value="8 3/8" placeholder="8 3/8" />
+          </label>
+          <label class="field">
+            Width (W)
+            <input type="text" id="inW" inputmode="decimal" value="5.5" placeholder="5.5" />
+          </label>
+          <label class="field">
+            Thickness (T)
+            <input type="text" id="inT" inputmode="decimal" value="1.0" placeholder="1.0" />
+          </label>
+        </div>
+
+        <div class="hint">Accepts decimals (<code>8.375</code>) or fractions (<code>8 3/8</code>). Measure after gluing headbands, mull, and initial Bristol spine lining.</div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <label class="field">
+            Board Thickness
+            <select id="boardType">
+              <option value="80pt" selected>80pt (2.0 mm) — Spine +3/16"</option>
+              <option value="60pt">60pt (1.5 mm) — Spine +1/8"</option>
+            </select>
+          </label>
+          <label class="field">
+            Hinge Gap (2–3 oz Leather)
+            <select id="hingeType">
+              <option value="0.375" selected>3/8" (Unskived)</option>
+              <option value="0.3125">5/16" (Skived)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="seg-row">
+          <button class="chip" onclick="loadPreset('Fahrenheit 451', '8 3/8', '5.5', '1.0')">F451 Preset</button>
+          <button class="chip" onclick="loadPreset('Trade Paperback', '9', '6', '1.25')">6×9 Trade</button>
+          <button class="chip" onclick="loadPreset('Mass Market', '6.75', '4.25', '1.0')">Mass Market</button>
+          <button class="chip" onclick="saveCurrentProject()">+ Save Build</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Cut Sheet &amp; Specs</span>
+          <span id="printHeaderTitle" style="font-size:0.78rem;color:var(--muted);text-transform:none;"></span>
+        </div>
+        <div id="cutList" class="cut-list"></div>
+
+        <div class="btn-row no-print">
+          <button class="btn accent" onclick="copySpecs()">Copy Cut Sheet</button>
+          <button class="btn" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="card no-print" id="savedCard" style="display:none;">
+        <div class="card-title"><span>Saved Projects</span></div>
+        <div id="savedList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BLUEPRINTS -->
+    <section id="panel-blueprints" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>Leather Case &amp; Board Layout</span></div>
+        <div class="svg-wrap" id="caseSvgWrap"></div>
+        <div class="hint">Always run a masking-tape dry-wrap test with bare boards before cutting leather.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Endpaper Print &amp; Tip-In Layout</span></div>
+        <div class="svg-wrap" id="endpaperSvgWrap"></div>
+        <div class="hint">Score the center fold on the unprinted back with a round stylus. Keep key art 3/8" inside edges.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WORKBENCH CHECKLIST -->
+    <section id="panel-checklist" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>12-Step Build Checklist</span>
+          <button class="chip" onclick="resetChecklist()">Reset</button>
+        </div>
+        <div id="checklistWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="calc" onclick="switchTab('calc', this)">
+      <span class="nav-icon">&#9998;</span>
+      <span>Calculator</span>
+    </button>
+    <button class="nav-btn" data-tab="blueprints" onclick="switchTab('blueprints', this)">
+      <span class="nav-icon">&#9635;</span>
+      <span>Blueprints</span>
+    </button>
+    <button class="nav-btn" data-tab="checklist" onclick="switchTab('checklist', this)">
+      <span class="nav-icon">&#9745;</span>
+      <span>12 Steps</span>
+    </button>
+  </nav>
+
+  <div id="toast">Copied to clipboard</div>
+
+  <script>
+    let currentUnit = 'in';
+    let lastData = null;
+
+    const STEPS = [
+      { n: 1, t: "Prep & Measure Text Block", d: "Dry-scrape/lightly sand spine fuzz (no water). Glue headbands, mull flaps, and 100lb Bristol lining. Measure H, W, T." },
+      { n: 2, t: "Cut Cover Boards & Spine", d: "Use heavy utility knife + aluminum straightedge (1 track pass, 3–5 vertical 90° passes). Burnish edges. Add optional raised bands." },
+      { n: 3, t: "Dry-Wrap Fit Test", d: "Tape bare boards + spine with hinge spacers and wrap around text block. Confirm flat close & 1/8\" squares before cutting leather." },
+      { n: 4, t: "Cut & Prep Veg-Tan Leather", d: "Strictly 2–3 oz 100% veg-tan. Optional skive on 3/4\" border. Pencil board/spine outlines on rough flesh side." },
+      { n: 5, t: "Prep 3D Stamps & Stencils", d: "P1S: 6 walls, 8 top/6 bottom, 60–80% infill, Ironing ON. Print stencils at 100% Actual Size." },
+      { n: 6, t: "Case, Stamp, Trace & Burn (Raw)", d: "Dampen leather, press stamp, trace stencils with round stylus. Let dry 100%. Burn at ~7V in garage with outward exhaust fan." },
+      { n: 7, t: "Dye & Re-Condition", d: "Apply Fiebing's Pro Dye with makeup sponge/rag. Dry 24 hrs & buff. Wipe thin Pure Neatsfoot Oil on smooth side ONLY." },
+      { n: 8, t: "Glue Boards & Flush Miter Turn-Ins", d: "Thin PVA on flat faces, press flat 15–20m. Trim 45° corners (3 mm gap), leave 1\" dry at corners. Dry-fold & slice both layers 2–3 mm inward, remove both waste triangles, contact cement flush." },
+      { n: 9, t: "Line Boards & Break In Hinges", d: "Glue vertical-grain lining paper inside turn-ins. Press flat 6–12 hrs. Gently flex covers to 90° once dry." },
+      { n: 10, t: "Seal the Cover (Before Casing-In)", d: "2 thin coats Fiebing's Leather Balm with Atom Wax. Haze 15–30m each and buff to satin sheen." },
+      { n: 11, t: "Print, Fold & Tip-In Endpapers", d: "120–180 gsm matte inkjet, 300 DPI. Cure overnight. Score unprinted back, tip-in with 1/8\"–1/4\" PVA strip, trim flush." },
+      { n: 12, t: "Casing-In & Final Press (Closed)", d: "Hollow back (NO glue on spine!). Thin PVA on pastedown + mull flap. Close cover down, press endpaper into hinge groove, press CLOSED 12–24 hrs with wax paper." }
+    ];
+
+    function parseDim(str) {
+      if (!str) return NaN;
+      let s = str.trim().replace(/"/g, '').replace(/in/i, '').replace(/mm/i, '').trim();
+      if (!s) return NaN;
+      // Mixed fraction e.g. "8 3/8"
+      let mixed = s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+      if (mixed) return parseFloat(mixed[1]) + parseFloat(mixed[2]) / parseFloat(mixed[3]);
+      // Simple fraction e.g. "3/8"
+      let frac = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+      return parseFloat(s);
+    }
+
+    function toIn(val) {
+      return currentUnit === 'mm' ? val / 25.4 : val;
+    }
+
+    function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+
+    function fmtFrac(inches) {
+      if (isNaN(inches) || inches < 0) return '—';
+      const sixteenths = Math.round(inches * 16);
+      const whole = Math.floor(sixteenths / 16);
+      const rem = sixteenths % 16;
+      if (rem === 0) return `${whole}"`;
+      const g = gcd(rem, 16);
+      const num = rem / g;
+      const den = 16 / g;
+      return whole > 0 ? `${whole} ${num}/${den}"` : `${num}/${den}"`;
+    }
+
+    function fmtDec(inches) {
+      return `${inches.toFixed(3)}"`;
+    }
+
+    function fmtMm(inches) {
+      return `${(inches * 25.4).toFixed(1)} mm`;
+    }
+
+    function fmtPair(w, h) {
+      return `${fmtFrac(w)} × ${fmtFrac(h)}`;
+    }
+
+    function fmtPairSub(w, h) {
+      return `${fmtDec(w)} × ${fmtDec(h)}  |  ${fmtMm(w)} × ${fmtMm(h)}`;
+    }
+
+    function setUnit(u) {
+      if (u === currentUnit) return;
+      const hRaw = parseDim(document.getElementById('inH').value);
+      const wRaw = parseDim(document.getElementById('inW').value);
+      const tRaw = parseDim(document.getElementById('inT').value);
+      currentUnit = u;
+      document.getElementById('unitIn').classList.toggle('active', u === 'in');
+      document.getElementById('unitMm').classList.toggle('active', u === 'mm');
+      if (!isNaN(hRaw)) document.getElementById('inH').value = u === 'mm' ? (hRaw * 25.4).toFixed(1) : (hRaw / 25.4).toFixed(3);
+      if (!isNaN(wRaw)) document.getElementById('inW').value = u === 'mm' ? (wRaw * 25.4).toFixed(1) : (wRaw / 25.4).toFixed(3);
+      if (!isNaN(tRaw)) document.getElementById('inT').value = u === 'mm' ? (tRaw * 25.4).toFixed(1) : (tRaw / 25.4).toFixed(3);
+      calculate();
+    }
+
+    function loadPreset(title, h, w, t) {
+      currentUnit = 'in';
+      document.getElementById('unitIn').classList.add('active');
+      document.getElementById('unitMm').classList.remove('active');
+      document.getElementById('bookTitle').value = title;
+      document.getElementById('inH').value = h;
+      document.getElementById('inW').value = w;
+      document.getElementById('inT').value = t;
+      calculate();
+      showToast(`Loaded ${title}`);
+    }
+
+    function calculate() {
+      const H = toIn(parseDim(document.getElementById('inH').value));
+      const W = toIn(parseDim(document.getElementById('inW').value));
+      const T = toIn(parseDim(document.getElementById('inT').value));
+      const boardType = document.getElementById('boardType').value;
+      const hinge = parseFloat(document.getElementById('hingeType').value);
+      const title = document.getElementById('bookTitle').value.trim() || 'Untitled Book';
+
+      document.getElementById('printHeaderTitle').textContent = title;
+
+      if (isNaN(H) || isNaN(W) || isNaN(T) || H <= 0 || W <= 0 || T <= 0) {
+        document.getElementById('cutList').innerHTML = `<div class="cut-item"><div class="cut-note">Enter valid positive numbers for H, W, and T.</div></div>`;
+        return;
+      }
+
+      const spineAdd = boardType === '80pt' ? 0.1875 : 0.125;
+      const turnIn = 0.75;
+
+      const boardW = Math.max(0.5, W - 0.125);
+      const boardH = H + 0.25;
+      const spineW = T + spineAdd;
+      const spineH = boardH;
+      const leatherW = (2 * turnIn) + (2 * boardW) + spineW + (2 * hinge);
+      const leatherH = (2 * turnIn) + boardH;
+      const liningW = Math.max(0.5, boardW - 1.0);
+      const liningH = Math.max(0.5, boardH - 1.0);
+      const endW = 2 * W;
+      const endH = H + 0.125;
+      const stampD = 0.30 * boardW;
+
+      let paperRec = '';
+      if (endW <= 11.01 && endH <= 8.51) {
+        paperRec = `<span class="badge-ok">Fits 8.5" × 11" Letter</span> (landscape, borderless)`;
+      } else if (endW <= 14.01 && endH <= 8.51) {
+        paperRec = `<span class="badge-warn">Use 8.5" × 14" Legal</span> (landscape)`;
+      } else {
+        paperRec = `<span class="badge-warn">Use 11" × 17" Tabloid</span> or print shop`;
+      }
+
+      lastData = { title, H, W, T, boardType, hinge, turnIn, boardW, boardH, spineW, spineH, leatherW, leatherH, liningW, liningH, endW, endH, stampD };
+
+      const items = [
+        {
+          name: 'Cover Boards', qty: 'Cut ×2',
+          val: `${fmtFrac(boardW)} W × ${fmtFrac(boardH)} H`,
+          sub: fmtPairSub(boardW, boardH),
+          note: `${boardType} bookboard (W - 1/8" by H + 1/4"). Leaves 1/8" squares.`
+        },
+        {
+          name: 'Spine Piece', qty: 'Cut ×1',
+          val: `${fmtFrac(spineW)} W × ${fmtFrac(spineH)} H`,
+          sub: fmtPairSub(spineW, spineH),
+          note: `T + ${boardType === '80pt' ? '3/16"' : '1/8"'}. Use 100lb Bristol (curved) or 80pt board (flat).`
+        },
+        {
+          name: 'Hinge Gap Spacers', qty: '×2 Gaps',
+          val: fmtFrac(hinge),
+          sub: `${fmtDec(hinge)}  |  ${fmtMm(hinge)}`,
+          note: hinge === 0.375 ? 'Unskived 2–3 oz veg-tan leather.' : 'Skived 2–3 oz veg-tan leather.'
+        },
+        {
+          name: 'Veg-Tan Leather Cut', qty: 'Cut ×1',
+          val: `${fmtFrac(leatherW)} W × ${fmtFrac(leatherH)} H`,
+          sub: fmtPairSub(leatherW, leatherH),
+          note: `Includes 3/4" turn-ins on all 4 edges. Trim corners at 45° leaving 3 mm (1/8") gap; leave 1" dry at corners for flush butt-joint miter.`
+        },
+        {
+          name: 'Board Lining Paper', qty: 'Cut ×2',
+          val: `~${fmtFrac(liningW)} W × ${fmtFrac(liningH)} H`,
+          sub: fmtPairSub(liningW, liningH),
+          note: 'Grain MUST run vertically (head-to-tail) to pull out outward board warp.'
+        },
+        {
+          name: 'Endpapers (Unfolded)', qty: 'Print ×2',
+          val: `${fmtFrac(endW)} W × ${fmtFrac(endH)} H`,
+          sub: fmtPairSub(endW, endH),
+          note: `${paperRec}. Fold at ${fmtFrac(W)}, tip-in 1/8"–1/4", trim 1/8" off height flush.`
+        },
+        {
+          name: 'Front Stamp Medallion', qty: 'Optional',
+          val: `${fmtFrac(stampD)} dia`,
+          sub: `${fmtDec(stampD)}  |  ${fmtMm(stampD)}`,
+          note: '~30% of cover board width for balanced visual centering.'
+        }
+      ];
+
+      document.getElementById('cutList').innerHTML = items.map(it => `
+        <div class="cut-item">
+          <div class="cut-top">
+            <span class="cut-name">${it.name}</span>
+            <span class="cut-qty">${it.qty}</span>
+          </div>
+          <div class="cut-val">${it.val}</div>
+          <div class="cut-sub">${it.sub}</div>
+          <div class="cut-note">${it.note}</div>
+        </div>
+      `).join('');
+
+      renderCaseSVG(lastData);
+      renderEndpaperSVG(lastData);
+    }
+
+    function renderCaseSVG(d) {
+      const vbW = 720, vbH = 440;
+      const padX = 56, padY = 58;
+      const scale = Math.min((vbW - padX * 2) / d.leatherW, (vbH - padY * 2) / d.leatherH);
+
+      const lw = d.leatherW * scale;
+      const lh = d.leatherH * scale;
+      const lx = (vbW - lw) / 2;
+      const ly = (vbH - lh) / 2;
+
+      const ti = d.turnIn * scale;
+      const bw = d.boardW * scale;
+      const bh = d.boardH * scale;
+      const sw = d.spineW * scale;
+      const hg = d.hinge * scale;
+
+      const b1x = lx + ti;
+      const by = ly + ti;
+      const sx = b1x + bw + hg;
+      const b2x = sx + sw + hg;
+
+      const svg = `
+        <svg viewBox="0 0 ${vbW} ${vbH}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, sans-serif">
+          <rect x="0" y="0" width="${vbW}" height="${vbH}" fill="#ffffff"/>
+          <!-- Outer Leather -->
+          <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#d4a373" stroke="#3b2618" stroke-width="2" rx="3"/>
+          <!-- Boards & Spine -->
+          <rect x="${b1x}" y="${by}" width="${bw}" height="${bh}" fill="#dce0e4" stroke="#2c3136" stroke-width="1.6"/>
+          <rect x="${sx}" y="${by}" width="${sw}" height="${bh}" fill="#cfd5db" stroke="#2c3136" stroke-width="1.6"/>
+          <rect x="${b2x}" y="${by}" width="${bw}" height="${bh}" fill="#dce0e4" stroke="#2c3136" stroke-width="1.6"/>
+
+          <!-- Labels -->
+          <text x="${b1x + bw/2}" y="${by + bh/2 - 6}" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Back Board</text>
+          <text x="${b1x + bw/2}" y="${by + bh/2 + 13}" text-anchor="middle" font-size="12" fill="#3a4046">${fmtFrac(d.boardW)} × ${fmtFrac(d.boardH)}</text>
+
+          <text x="${sx + sw/2}" y="${by + bh/2}" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2328" transform="rotate(-90 ${sx + sw/2} ${by + bh/2})">Spine ${fmtFrac(d.spineW)}</text>
+
+          <text x="${b2x + bw/2}" y="${by + bh/2 - 6}" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Front Board</text>
+          <text x="${b2x + bw/2}" y="${by + bh/2 + 13}" text-anchor="middle" font-size="12" fill="#3a4046">${fmtFrac(d.boardW)} × ${fmtFrac(d.boardH)}</text>
+
+          <!-- Total Leather Width -->
+          <line x1="${lx}" y1="${ly - 22}" x2="${lx + lw}" y2="${ly - 22}" stroke="#1f2328" stroke-width="1.5"/>
+          <line x1="${lx}" y1="${ly - 28}" x2="${lx}" y2="${ly - 16}" stroke="#1f2328" stroke-width="1.5"/>
+          <line x1="${lx + lw}" y1="${ly - 28}" x2="${lx + lw}" y2="${ly - 16}" stroke="#1f2328" stroke-width="1.5"/>
+          <text x="${vbW/2}" y="${ly - 28}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Total Leather Width: ${fmtFrac(d.leatherW)} (${fmtMm(d.leatherW)})</text>
+
+          <!-- Total Leather Height -->
+          <line x1="${lx - 20}" y1="${ly}" x2="${lx - 20}" y2="${ly + lh}" stroke="#1f2328" stroke-width="1.5"/>
+          <line x1="${lx - 26}" y1="${ly}" x2="${lx - 14}" y2="${ly}" stroke="#1f2328" stroke-width="1.5"/>
+          <line x1="${lx - 26}" y1="${ly + lh}" x2="${lx - 14}" y2="${ly + lh}" stroke="#1f2328" stroke-width="1.5"/>
+          <text x="${lx - 28}" y="${vbH/2}" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328" transform="rotate(-90 ${lx - 28} ${vbH/2})">Leather H: ${fmtFrac(d.leatherH)}</text>
+
+          <!-- Bottom callouts -->
+          <text x="${vbW/2}" y="${ly + lh + 24}" text-anchor="middle" font-size="12" font-weight="600" fill="#5c381e">3/4" Turn-Ins All Sides  •  Hinge Gaps: ${fmtFrac(d.hinge)} each  •  45° Corners (3 mm gap)</text>
+        </svg>
+      `;
+      document.getElementById('caseSvgWrap').innerHTML = svg;
+    }
+
+    function renderEndpaperSVG(d) {
+      const vbW = 720, vbH = 380;
+      const padX = 70, padY = 54;
+      const scale = Math.min((vbW - padX * 2) / d.endW, (vbH - padY * 2) / d.endH);
+
+      const ew = d.endW * scale;
+      const eh = d.endH * scale;
+      const ex = (vbW - ew) / 2;
+      const ey = (vbH - eh) / 2;
+      const midX = ex + ew / 2;
+      const margin = 0.375 * scale;
+      const strip = Math.max(6, 0.2 * scale);
+
+      const svg = `
+        <svg viewBox="0 0 ${vbW} ${vbH}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, sans-serif">
+          <rect x="0" y="0" width="${vbW}" height="${vbH}" fill="#ffffff"/>
+          <rect x="${ex}" y="${ey}" width="${ew}" height="${eh}" fill="#faf8f5" stroke="#2c3136" stroke-width="2"/>
+          <!-- Safe art margin -->
+          <rect x="${ex + margin}" y="${ey + margin}" width="${ew - margin*2}" height="${eh - margin*2}" fill="none" stroke="#8a949e" stroke-width="1.2" stroke-dasharray="6,4"/>
+          <!-- Tip-in strip -->
+          <rect x="${midX}" y="${ey}" width="${strip}" height="${eh}" fill="#cfe2f3" opacity="0.85"/>
+          <!-- Center fold -->
+          <line x1="${midX}" y1="${ey}" x2="${midX}" y2="${ey + eh}" stroke="#1f2328" stroke-width="1.8" stroke-dasharray="8,4"/>
+
+          <text x="${ex + ew*0.25}" y="${ey + eh/2}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Pastedown (${fmtFrac(d.W)})</text>
+          <text x="${ex + ew*0.75}" y="${ey + eh/2}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Flyleaf (${fmtFrac(d.W)})</text>
+
+          <!-- Width arrow -->
+          <line x1="${ex}" y1="${ey - 18}" x2="${ex + ew}" y2="${ey - 18}" stroke="#1f2328" stroke-width="1.5"/>
+          <text x="${vbW/2}" y="${ey - 24}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Unfolded Width: ${fmtFrac(d.endW)} (${fmtMm(d.endW)})</text>
+
+          <!-- Height arrow -->
+          <line x1="${ex - 18}" y1="${ey}" x2="${ex - 18}" y2="${ey + eh}" stroke="#1f2328" stroke-width="1.5"/>
+          <text x="${ex - 26}" y="${vbH/2}" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328" transform="rotate(-90 ${ex - 26} ${vbH/2})">Height: ${fmtFrac(d.endH)}</text>
+
+          <text x="${vbW/2}" y="${ey + eh + 24}" text-anchor="middle" font-size="12" font-weight="600" fill="#3a4046">Center Score on Back  •  1/8"–1/4" PVA Tip-In Strip  •  3/8" Safe Margin</text>
+        </svg>
+      `;
+      document.getElementById('endpaperSvgWrap').innerHTML = svg;
+    }
+
+    function copySpecs() {
+      if (!lastData) return;
+      const d = lastData;
+      const txt = [
+        `BOOKBINDING CUT SHEET — ${d.title}`,
+        `Text Block: ${fmtFrac(d.W)} W × ${fmtFrac(d.H)} H × ${fmtFrac(d.T)} T`,
+        `----------------------------------------`,
+        `Cover Boards (×2, ${d.boardType}): ${fmtFrac(d.boardW)} W × ${fmtFrac(d.boardH)} H (${fmtMm(d.boardW)} × ${fmtMm(d.boardH)})`,
+        `Spine Piece (×1): ${fmtFrac(d.spineW)} W × ${fmtFrac(d.spineH)} H (${fmtMm(d.spineW)} × ${fmtMm(d.spineH)})`,
+        `Hinge Gaps (×2): ${fmtFrac(d.hinge)} (${fmtMm(d.hinge)})`,
+        `Veg-Tan Leather Cut: ${fmtFrac(d.leatherW)} W × ${fmtFrac(d.leatherH)} H (${fmtMm(d.leatherW)} × ${fmtMm(d.leatherH)})`,
+        `Lining Paper (×2, vertical grain): ~${fmtFrac(d.liningW)} W × ${fmtFrac(d.liningH)} H`,
+        `Endpapers (×2, unfolded): ${fmtFrac(d.endW)} W × ${fmtFrac(d.endH)} H (fold at ${fmtFrac(d.W)})`,
+        `Corner Trim: 45° leaving 3 mm (1/8") gap; leave 1" dry for flush butt-joint miter`,
+        `Optional Front Stamp: ~${fmtFrac(d.stampD)} dia (${fmtMm(d.stampD)})`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Cut sheet copied!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Cut sheet copied!');
+      }
+    }
+
+    // Saved Projects (localStorage)
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem('bindcalc_saved') || '[]'); }
+      catch { return []; }
+    }
+
+    function saveCurrentProject() {
+      const title = document.getElementById('bookTitle').value.trim() || 'Untitled Book';
+      const item = {
+        id: Date.now(),
+        title,
+        unit: currentUnit,
+        h: document.getElementById('inH').value,
+        w: document.getElementById('inW').value,
+        t: document.getElementById('inT').value,
+        boardType: document.getElementById('boardType').value,
+        hingeType: document.getElementById('hingeType').value
+      };
+      const list = getSaved().filter(x => x.title.toLowerCase() !== title.toLowerCase());
+      list.unshift(item);
+      localStorage.setItem('bindcalc_saved', JSON.stringify(list.slice(0, 15)));
+      renderSaved();
+      showToast(`Saved "${title}"`);
+    }
+
+    function loadSaved(id) {
+      const item = getSaved().find(x => x.id === id);
+      if (!item) return;
+      currentUnit = item.unit || 'in';
+      document.getElementById('unitIn').classList.toggle('active', currentUnit === 'in');
+      document.getElementById('unitMm').classList.toggle('active', currentUnit === 'mm');
+      document.getElementById('bookTitle').value = item.title;
+      document.getElementById('inH').value = item.h;
+      document.getElementById('inW').value = item.w;
+      document.getElementById('inT').value = item.t;
+      document.getElementById('boardType').value = item.boardType || '80pt';
+      document.getElementById('hingeType').value = item.hingeType || '0.375';
+      calculate();
+      showToast(`Loaded "${item.title}"`);
+    }
+
+    function deleteSaved(id) {
+      const list = getSaved().filter(x => x.id !== id);
+      localStorage.setItem('bindcalc_saved', JSON.stringify(list));
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const list = getSaved();
+      const card = document.getElementById('savedCard');
+      if (!list.length) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      document.getElementById('savedList').innerHTML = list.map(x => `
+        <div class="saved-row">
+          <div class="saved-meta" onclick="loadSaved(${x.id})">
+            <strong>${x.title}</strong>
+            <span>${x.w} W × ${x.h} H × ${x.t} T (${x.unit || 'in'})</span>
+          </div>
+          <button class="chip" onclick="deleteSaved(${x.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    // Checklist (localStorage)
+    function getChecks() {
+      try { return JSON.parse(localStorage.getItem('bindcalc_checks') || '{}'); }
+      catch { return {}; }
+    }
+
+    function renderChecklist() {
+      const checks = getChecks();
+      document.getElementById('checklistWrap').innerHTML = STEPS.map(s => {
+        const checked = !!checks[s.n];
+        return `
+          <label class="step-item ${checked ? 'done' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleStep(${s.n}, this.checked)" />
+            <div>
+              <div class="step-title">Step ${s.n}: ${s.t}</div>
+              <div class="step-desc">${s.d}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleStep(n, val) {
+      const checks = getChecks();
+      checks[n] = val;
+      localStorage.setItem('bindcalc_checks', JSON.stringify(checks));
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      localStorage.removeItem('bindcalc_checks');
+      renderChecklist();
+      showToast('Checklist reset');
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeBtn');
+    if (localStorage.getItem('bindcalc_theme') === 'light') document.body.classList.add('light');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      localStorage.setItem('bindcalc_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    });
+
+    // Inputs auto-update
+    ['bookTitle', 'inH', 'inW', 'inT', 'boardType', 'hingeType'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+      document.getElementById(id).addEventListener('change', calculate);
+    });
+
+    // PWA Install Prompt
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(() => {
+          document.getElementById('offlineStatus').textContent = 'Offline Ready • Workbench';
+        }).catch(() => {});
+      });
+    }
+
+    calculate();
+    renderSaved();
+    renderChecklist();
+  </script>
+</body>
+</html>
